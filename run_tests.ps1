@@ -6,7 +6,7 @@
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Lib = Join-Path $Root "scripts\lib"
+$Lib = Join-Path $Root "scripts\common"
 Set-Location $Root
 
 . (Join-Path $Lib "Write-Step.ps1")

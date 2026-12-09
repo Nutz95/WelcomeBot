@@ -20,7 +20,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Lib = Join-Path $Root "scripts\lib"
+$Lib = Join-Path $Root "scripts\common"
 $SourceDir = Join-Path $Root "maixcam"
 
 . (Join-Path $Lib "Import-DotEnv.ps1")
