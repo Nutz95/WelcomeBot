@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" data-orientation="{{ orientation }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WelcomeBot — Forum des métiers</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <link rel="stylesheet" href="/static/attract.css">
+</head>
+<body>
+  <main class="attract">
+    <p class="eyebrow">Forum des métiers</p>
+    <h1>Approche-toi</h1>
+    <p class="lead">Montre un chiffre avec la main pour choisir. Souris en secours.</p>
+    <ol class="howto">
+      <li>Place-toi face à l’écran</li>
+      <li>Choisis ton avatar</li>
+      <li>Réponds avec 1, 2, 3 ou 4 doigts</li>
+    </ol>
+    <p class="meta">Démo : {{ stand_count }} stands · {{ persona_count }} personas</p>
+  </main>
+</body>
+</html>
