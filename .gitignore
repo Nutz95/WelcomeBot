@@ -222,12 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Local agent notes / living index / design plans (not shipped)
-Agent.md
-AGENTS.md
-index.md
-plans/
-
 # Layered env files (base .env already ignored above)
 .env.*
 !.env.example
