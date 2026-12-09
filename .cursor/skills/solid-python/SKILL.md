@@ -23,12 +23,15 @@ description: >-
 - **No** heterogeneous tuple returns / multi-value unpacking APIs — use a `dataclass`
 - **No** owned `namedtuple` / `NamedTuple` / positional tuple value objects
 
+- Public classes / functions / methods (names **not** starting with `_`) **must** have a docstring
+
 Rare exemptions (document on the line above):
 
 ```python
 # solid-function-max-lines: <reason>
 # solid-nested-def: <reason>
 # solid-getattr: <reason>
+# solid-public-docstring: <reason>
 ```
 
 ## Typing (non-negotiable)

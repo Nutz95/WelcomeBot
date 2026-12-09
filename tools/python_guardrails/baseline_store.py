@@ -8,11 +8,13 @@ from python_guardrails.guard_violation import GuardViolation
 
 
 def count_violations_by_kind(violations: list[GuardViolation]) -> dict[str, int]:
+    """Count violations grouped by kind string."""
     counts: Counter[str] = Counter(item.kind for item in violations)
     return {kind: int(value) for kind, value in sorted(counts.items())}
 
 
 def load_baseline(path: Path) -> dict[str, int]:
+    """Load a baseline JSON map of kind to max allowed count."""
     if not path.exists():
         return {}
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -20,6 +22,7 @@ def load_baseline(path: Path) -> dict[str, int]:
 
 
 def write_baseline(path: Path, counts: dict[str, int]) -> None:
+    """Write violation counts to a baseline JSON file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     ordered = {key: int(counts[key]) for key in sorted(counts)}
     path.write_text(

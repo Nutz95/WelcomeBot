@@ -15,6 +15,7 @@ class MonkeypatchSetattrGuard:
         self._skipped_parts = skipped_parts or DEFAULT_SKIPPED_PARTS
 
     def check(self, roots: list[Path]) -> list[GuardViolation]:
+        """Return guardrail violations found under roots."""
         violations: list[GuardViolation] = []
         for path in iter_python_files(
             roots,

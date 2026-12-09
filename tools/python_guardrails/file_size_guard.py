@@ -26,6 +26,7 @@ class FileSizeGuard:
         )
 
     def check(self, roots: list[Path]) -> list[GuardViolation]:
+        """Return guardrail violations found under roots."""
         violations: list[GuardViolation] = []
         for root in roots:
             for path in root.rglob("*"):

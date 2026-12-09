@@ -17,6 +17,7 @@ class OwnedPositionalTupleGuard:
         self._skip_tests = skip_tests
 
     def check(self, roots: list[Path]) -> list[GuardViolation]:
+        """Return guardrail violations found under roots."""
         violations: list[GuardViolation] = []
         for path in iter_python_files(
             roots,

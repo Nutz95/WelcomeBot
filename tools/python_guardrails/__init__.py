@@ -18,6 +18,7 @@ from python_guardrails.inline_fake_class_guard import InlineFakeClassGuard
 from python_guardrails.monkeypatch_setattr_guard import MonkeypatchSetattrGuard
 from python_guardrails.nested_function_def_guard import NestedFunctionDefGuard
 from python_guardrails.owned_positional_tuple_guard import OwnedPositionalTupleGuard
+from python_guardrails.public_docstring_guard import PublicDocstringGuard
 from python_guardrails.python_structure_guard import PythonStructureGuard
 from python_guardrails.python_typing_guard import PythonTypingGuard
 
@@ -30,6 +31,7 @@ __all__ = [
     "MonkeypatchSetattrGuard",
     "NestedFunctionDefGuard",
     "OwnedPositionalTupleGuard",
+    "PublicDocstringGuard",
     "PythonStructureGuard",
     "PythonTypingGuard",
     "assert_roots_clean",

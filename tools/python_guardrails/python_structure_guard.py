@@ -18,6 +18,7 @@ class PythonStructureGuard:
         self._allow_flask_response_tuple = allow_flask_response_tuple
 
     def check(self, roots: list[Path]) -> list[GuardViolation]:
+        """Return guardrail violations found under roots."""
         violations: list[GuardViolation] = []
         for root in roots:
             for path in root.rglob("*.py"):

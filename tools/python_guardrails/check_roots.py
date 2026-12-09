@@ -9,6 +9,7 @@ from python_guardrails.inline_fake_class_guard import InlineFakeClassGuard
 from python_guardrails.monkeypatch_setattr_guard import MonkeypatchSetattrGuard
 from python_guardrails.nested_function_def_guard import NestedFunctionDefGuard
 from python_guardrails.owned_positional_tuple_guard import OwnedPositionalTupleGuard
+from python_guardrails.public_docstring_guard import PublicDocstringGuard
 from python_guardrails.python_structure_guard import PythonStructureGuard
 from python_guardrails.python_typing_guard import PythonTypingGuard
 
@@ -26,6 +27,7 @@ def check_roots(
     check_owned_tuples: bool = True,
     check_inline_fakes: bool = True,
     check_monkeypatch: bool = True,
+    check_public_docstrings: bool = True,
 ) -> list[GuardViolation]:
     """Run the standard SOLID guardrail set on the given roots."""
     py_roots = python_roots if python_roots is not None else size_roots
@@ -48,10 +50,13 @@ def check_roots(
         violations.extend(InlineFakeClassGuard().check(py_roots))
     if check_monkeypatch:
         violations.extend(MonkeypatchSetattrGuard().check(py_roots))
+    if check_public_docstrings:
+        violations.extend(PublicDocstringGuard().check(py_roots))
     return violations
 
 
 def format_violations(violations: list[GuardViolation]) -> str:
+    """Render violations as a stable multi-line string for assertions/logs."""
     return "\n".join(
         f"- {item.path}: {item.kind} ({item.detail})" for item in violations
     )
@@ -70,7 +75,9 @@ def assert_roots_clean(
     check_owned_tuples: bool = True,
     check_inline_fakes: bool = True,
     check_monkeypatch: bool = True,
+    check_public_docstrings: bool = True,
 ) -> None:
+    """Raise AssertionError when any enabled guardrail reports a violation."""
     violations = check_roots(
         size_roots,
         python_roots,
@@ -83,6 +90,7 @@ def assert_roots_clean(
         check_owned_tuples=check_owned_tuples,
         check_inline_fakes=check_inline_fakes,
         check_monkeypatch=check_monkeypatch,
+        check_public_docstrings=check_public_docstrings,
     )
     if violations:
         raise AssertionError(
@@ -105,6 +113,7 @@ def assert_roots_within_baseline(
     check_owned_tuples: bool = True,
     check_inline_fakes: bool = True,
     check_monkeypatch: bool = True,
+    check_public_docstrings: bool = True,
 ) -> None:
     """Progressive ratchet: counts per kind must not exceed baseline JSON."""
     violations = check_roots(
@@ -119,6 +128,7 @@ def assert_roots_within_baseline(
         check_owned_tuples=check_owned_tuples,
         check_inline_fakes=check_inline_fakes,
         check_monkeypatch=check_monkeypatch,
+        check_public_docstrings=check_public_docstrings,
     )
     assert_within_baseline(
         violations,

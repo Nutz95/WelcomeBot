@@ -12,6 +12,7 @@ def iter_python_files(
     skip_init: bool = True,
     skip_tests: bool = False,
 ) -> list[Path]:
+    """Yield Python files under roots with skip filters applied."""
     parts = skipped_parts or DEFAULT_SKIPPED_PARTS
     found: list[Path] = []
     for root in roots:
@@ -32,6 +33,7 @@ def preceding_lines_contain_marker(
     marker: str,
     lookback: int = 3,
 ) -> bool:
+    """True when a marker appears in lines above lineno."""
     if line_number <= 0:
         return False
     for offset in range(lookback):
