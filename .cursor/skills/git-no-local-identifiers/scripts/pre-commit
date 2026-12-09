@@ -3,7 +3,7 @@
 slash=$(printf '/')
 users=$(printf '%s%s%s' "$slash" 'Users' "$slash")
 homes=$(printf '%s%s%s' "$slash" 'home' "$slash")
-# Single letter drive only when not glued to a longer token (avoids http://, respawn:/).
+# Drive letter must not be glued to a longer token (skips URL schemes and path-like words).
 drive='(^|[^A-Za-z0-9])[A-Za-z]:[/\\]'
 mac='(^|[^A-Fa-f0-9])([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}([^A-Fa-f0-9]|$)'
 added=$(git diff --cached --diff-filter=ACMR -U0 -- .) || exit 1
