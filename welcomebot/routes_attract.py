@@ -15,6 +15,7 @@ templates = Jinja2Templates(directory=str(templates_dir()))
 
 @router.get("/", response_class=HTMLResponse)
 async def attract_page(request: Request) -> HTMLResponse:
+    """Render the idle attract screen with demo catalog counts."""
     stands = load_stands(config_path("stands.yaml"))
     personas = load_personas(config_path("personas.yaml"))
     return templates.TemplateResponse(

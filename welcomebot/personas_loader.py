@@ -12,6 +12,7 @@ PersonaYamlMap: TypeAlias = dict[str, PersonaYamlValue]
 
 
 def load_personas(path: Path) -> list[PersonaPair]:
+    """Load curated avatar+alias persona pairs from YAML."""
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError(f"personas config must be a mapping: {path}")

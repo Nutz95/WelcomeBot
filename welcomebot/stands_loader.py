@@ -13,6 +13,7 @@ StandYamlMap: TypeAlias = dict[str, StandYamlValue]
 
 
 def load_stands(path: Path) -> list[StandRecord]:
+    """Load stands YAML into typed StandRecord values."""
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError(f"stands config must be a mapping: {path}")

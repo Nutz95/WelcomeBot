@@ -2,6 +2,8 @@
 
 Python déployé sur la caméra Sipeed (présence, gestes, API events, MJPEG).
 
+Runtime device cible : **Python 3.13** (MaixCam2 / MaixPy). Le PC hôte reste en **3.14**.
+
 Ne pas y mettre la logique LLM / IHM forum : ça vit dans `welcomebot/` sur le PC hôte.
 
 ## Deploy

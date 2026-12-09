@@ -7,6 +7,8 @@ from welcomebot.map_pin import MapPin
 
 @dataclass(frozen=True)
 class StandRecord:
+    """Typed stand entry used by filtering, LLM prompts, and the floorplan UI."""
+
     id: str
     index: int
     title: str
