@@ -13,6 +13,11 @@ Bot d’accueil pour un forum des métiers : écran hôte (FastAPI + HTMX) + vis
 
 Helpers partagés : `scripts/common/`.
 
+## Python
+
+- **PC hôte** : CPython **3.14** (`0_setup.ps1` / `.python-version`)
+- **MaixCam2** : **3.13** (runtime device / MaixPy)
+
 ## Démarrage rapide
 
 ```powershell
