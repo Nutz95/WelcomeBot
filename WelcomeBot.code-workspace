@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../CursorCodingSkills"
+		},
+		{
+			"path": "../MaixPy"
+		},
+		{
+			"path": "../MaixCDK"
+		}
+	],
+	"settings": {}
+}
