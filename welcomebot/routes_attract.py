@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from welcomebot.app_settings import AppSettings
 from welcomebot.config_path_templates import templates_dir
 from welcomebot.personas_loader import load_personas
 from welcomebot.repo_paths import config_path
@@ -18,12 +19,18 @@ async def attract_page(request: Request) -> HTMLResponse:
     """Render the idle attract screen with demo catalog counts."""
     stands = load_stands(config_path("stands.yaml"))
     personas = load_personas(config_path("personas.yaml"))
+    settings = request.app.state.settings
+    if not isinstance(settings, AppSettings):
+        settings = AppSettings.from_env()
     return templates.TemplateResponse(
         request,
         "attract.html",
         {
             "stand_count": len(stands),
             "persona_count": len(personas),
-            "orientation": "portrait",
+            "orientation": settings.display_orientation,
+            "cam_stream_url": settings.cam_stream_url,
+            "choice_hold_sec": settings.choice_hold_sec,
+            "choice_idle_sec": settings.choice_idle_sec,
         },
     )

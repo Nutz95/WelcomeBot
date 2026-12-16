@@ -4,20 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WelcomeBot — Forum des métiers</title>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <link rel="stylesheet" href="/static/attract.css">
+  <link rel="stylesheet" href="/static/choice_board.css">
 </head>
 <body>
-  <main class="attract">
-    <p class="eyebrow">Forum des métiers</p>
-    <h1>Approche-toi</h1>
-    <p class="lead">Montre un chiffre avec la main pour choisir. Souris en secours.</p>
-    <ol class="howto">
-      <li>Place-toi face à l’écran</li>
-      <li>Choisis ton avatar</li>
-      <li>Réponds avec 1, 2, 3 ou 4 doigts</li>
-    </ol>
-    <p class="meta">Démo : {{ stand_count }} stands · {{ persona_count }} personas</p>
-  </main>
+  <div class="shell">
+    <svg id="choice-links" class="choice-links" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <main class="stage">
+      <header class="prompt">
+        <p class="eyebrow">Forum des métiers</p>
+        <h1>Approches-toi</h1>
+        <ul class="play-points">
+          <li>Place-toi devant</li>
+          <li>Lève le bras</li>
+          <li>Garde-le {{ choice_hold_sec|int }} secondes</li>
+        </ul>
+      </header>
+      <div
+        id="choice-track"
+        class="choice-track"
+        aria-label="Réponses"
+        data-hold-sec="{{ choice_hold_sec }}"
+        data-idle-sec="{{ choice_idle_sec }}"
+      ></div>
+      <div class="demo-bar" aria-label="Simulation des choix">
+        <p class="demo-bar__label">Simulation</p>
+        <div class="demo-bar__counts">
+          <button type="button" data-choice-count="2" aria-pressed="false">2 choix</button>
+          <button type="button" data-choice-count="3" aria-pressed="false">3 choix</button>
+          <button type="button" data-choice-count="4" aria-pressed="true">4 choix</button>
+        </div>
+        <label class="demo-bar__arm">
+          <input id="arm-follow" type="checkbox" checked>
+          Suivre la caméra
+        </label>
+        <label class="demo-bar__arm">
+          <input id="arm-visible" type="checkbox" checked>
+          Bras droit visible
+        </label>
+        <label class="demo-bar__angle">
+          Angle
+          <input id="arm-angle" type="range" min="-90" max="90" value="0">
+          <span id="arm-angle-readout">0°</span>
+        </label>
+      </div>
+    </main>
+
+    <aside class="gauge-dock" aria-label="Cadran du bras">
+      <svg id="arm-gauge" viewBox="0 0 200 360" role="img" aria-label="Cadran des réponses">
+        <g id="gauge-slices"></g>
+        <polygon id="gauge-needle" class="gauge-needle" points="186,180 80,174 80,186" />
+        <circle class="gauge-pivot" cx="186" cy="180" r="16" />
+        <text id="zone-value" class="gauge-zone-value" x="186" y="187">—</text>
+      </svg>
+    </aside>
+
+    <aside class="vision-dock" aria-label="Vision caméra">
+      <figure class="preview">
+        <img id="cam-preview" src="/cam/stream" alt="Aperçu caméra">
+        <canvas id="landmark-overlay" class="landmark-overlay" aria-hidden="true"></canvas>
+      </figure>
+      <figure class="hand-zoom" aria-label="Haut du corps">
+        <canvas id="hand-zoom-canvas"></canvas>
+      </figure>
+    </aside>
+  </div>
+  <script src="/static/attract_boot.js" type="module"></script>
 </body>
 </html>
