@@ -4,87 +4,83 @@ Committed context for agents and humans cloning this multi-root workspace (inclu
 
 ## Product intent
 
-Forum des métiers (collégiens) : bot d’accueil sur écran portrait qui oriente les visiteurs vers les stands adaptés, via conversation courte + vision MaixCam2 + LLM distant (LM Studio).
+Forum des métiers (collégiens) : bot d’accueil sur écran portrait qui oriente les visiteurs vers les stands adaptés, via conversation courte + vision MaixCam + LLM distant (LM Studio).
 
 ## Workspace roots
 
 | Folder | Role | Notes |
 |--------|------|--------|
-| `WelcomeBot` (ce repo) | Application hôte Python + IHM web | Code produit SOLID ; tests + guardrails |
-| `CursorCodingSkills` | Skills / rules / `python_guardrails` source | Déployé via `deploy.ps1` → `.cursor/` + `tools/python_guardrails` |
-| `MaixPy` | Runtime / APIs caméra Sipeed | Référence vision, YOLO depth, pose, hand gesture, VLM onboard |
-| `MaixCDK` | Backbone C++ / bas niveau de MaixPy | Diguer ici si MaixPy masque un comportement |
+| `WelcomeBot` (ce repo) | App hôte / orchestration | Python SOLID, IHM, LLM, MQTT client |
+| `CursorCodingSkills` | Skills / rules / guardrails | `deploy.ps1` → `.cursor/` + `tools/` |
+| `MaixPy` / `MaixCDK` | Référence Sipeed | Vision, JpegStreamer, hand gesture |
+| `TubeRecognitionAI` | Outillage MaixCam éprouvé | Dashboard SSH / flash / deploy cam |
 
-Workspace VS Code/Cursor : `WelcomeBot.code-workspace`.
+Workspace : `WelcomeBot.code-workspace`.
+
+## Hardware topology (cible)
+
+```text
+[MaixCam1 USB NDIS] ---- USB ---- [Raspberry Pi + écran]
+                                      | Wi-Fi (dev)
+                                      v
+                              [PC / LLM LM Studio]
+```
+
+| Nœud | Rôle |
+|------|------|
+| **MaixCam1** | JpegStreamer MJPEG + détection signes / doigts ; publie télémétrie (MQTT si broker sur Pi) |
+| **Raspberry Pi** | Affichage + app WelcomeBot + **Mosquitto** ; appelle LLM internet |
+| **PC (dev)** | Same stack ; Wi-Fi vers Pi pour SSH / MQTT |
+
+MaixCam2 (YOLO depth) reste une option ultérieure ; v1 gestures+stream = Cam1.
 
 ## Python versions
 
-| Surface | Version | Pourquoi |
-|---------|---------|----------|
-| PC hôte (`welcomebot/`, `0_setup.ps1`) | **3.14** | Runtime moderne / free-threaded si besoin multithreading |
-| MaixCam2 (`maixcam/`) | **3.13** | Aligné MaixPy sur device |
+| Surface | Version |
+|---------|---------|
+| PC / Pi hôte (`welcomebot/`) | **3.14** (Pi : à confirmer selon image ; sinon 3.13+ documenté) |
+| MaixCam device | **3.13** (MaixPy) |
 
-Pin hôte : `.python-version` + contrôle dans `0_setup.ps1` (`py -3.14`).
+## Scripts
 
-## Déploiement CodingSkills
+| Script | Rôle |
+|--------|------|
+| `0_setup.ps1` | Venv Python hôte + deps |
+| `0_setup_rpi.ps1` | SSH key → Pi (`WELCOMEBOT_RPI_*`) + install Mosquitto |
+| `1_start_app.ps1` | Uvicorn local |
+| `1_terminal2Rpi.ps1` | Shell SSH Pi (+ upload/exec) |
+| `2_deploy_to_rpi.ps1` | Deploy + kill + start Pi **:8080** (`welcomebot` / `-bg` / `-stop`) |
+| `run_tests.ps1` | Gate tests |
+| `Deploy-MaixCam.ps1` | Zip+scp cam ; `-InstallApp` installe dans le launcher |
+| `Package-MaixCam.ps1` | Package Maix (`maixtool release`) sans IDE |
 
-```powershell
-.\deploy.ps1 -ProjectPath "<path-to-WelcomeBot>" -Mode Copy -Languages Python
-```
+Aucune credential en dur : tout via `.env` / env process.
 
-(Depuis `CursorCodingSkills`.) Après déploiement : reload fenêtre Cursor.
+## Variables clés (voir `.env.example`)
 
-## Layout code
+- `WELCOMEBOT_RPI_HOST` / `WELCOMEBOT_RPI_USER` (ex. `nra`)
+- `WELCOMEBOT_MQTT_HOST` / port / topics gesture+presence
+- `WELCOMEBOT_CAM_HOST` / `WELCOMEBOT_CAM_BASE_URL` (IP USB vue depuis le Pi)
+- LLM : `WELCOMEBOT_LLM_*`
 
-| Path | Rôle |
-|------|------|
-| `welcomebot/` | App PC FastAPI+HTMX (session, IHM, filtre CPU, LLM) |
-| `maixcam/` | Code device uniquement (vision / events / MJPEG) |
-| `config/` | Stands démo + `map_pin`, personas avatar+alias |
-| `scripts/common/` | Helpers PowerShell (DotEnv, venv, logs) |
-| `0_setup.ps1` | Venv 3.14 + deps |
-| `1_start_app.ps1` | Boot uvicorn |
-| `run_tests.ps1` | Gate pytest + guardrails |
-| `Deploy-MaixCam.ps1` | Sync SSH `maixcam/` → caméra |
-| `plans/` | Plans produit (commité, à garder au changement de PC) |
-| `index.md` | Index modules / responsabilités |
+## Décisions produit
 
-## Décisions produit (v3)
-
-- Présence cam : **YOLO depth**
-- UI : **FastAPI + HTMX**, orientation portrait configurable plus tard
-- Perso : **avatar + alias déjà pairés** (tirage 3–4), gestes 1–4, pas de soft-keyboard
-- Filtre local CPU (tags → embeddings) → 3–5 candidats → LLM borné
-- Plan salon : `map_pin` + overlay pin animé (trajets SVG plus tard)
-- Config démo : `config/stands.yaml` / `config/personas.yaml` jusqu’à la liste salon réelle
-
-## Stack cible (hôte)
-
-- Python **3.14**
-- FastAPI + HTMX + Jinja
-- CandidateFilter CPU → LLM JSON (LM Studio, thinking off)
-- Client MaixCam (events + MJPEG) sur le même Wi‑Fi
-
-## Secrets / LLM distant
-
-Ne jamais committer d’URL/token. Variables : voir `.env.example`.
-
-- `WELCOMEBOT_LLM_BASE_URL`
-- `WELCOMEBOT_LLM_API_KEY`
-- `WELCOMEBOT_LLM_MODEL`
-- `WELCOMEBOT_CAM_HOST` (deploy device)
-
-Boot LLM : modèle chargé sinon load ; JSON on ; thinking off.
+- UI FastAPI + HTMX ; perso avatar+alias pairés ; gestes 1–4
+- Filtre CPU local → LLM borné aux candidats
+- **MQTT sur le Pi** : caméra publie inférences ; Pi consomme + LLM
+- Plan stands + `map_pin` ; seed `config/*.yaml`
 
 ## Qualité
 
-- Skills : `solid-python`, `ops-*`, `maixcam-*`
-- Rules always-on sous `.cursor/rules/` (dont **python-public-docstrings**)
-- Toute API publique Python (classe / fonction / méthode sans `_`) **doit** avoir une docstring
-- Gate : `.\run_tests.ps1` après chaque gros chantier
-- Fakes sous `tests/fakes/` ; pas de monkeypatch setattr sur collaborateurs
+- Docstrings publiques obligatoires (`PublicDocstringGuard`)
+- Gate : `.\run_tests.ps1`
+- Fakes sous `tests/fakes/`
 
-## Docs liées
+## Docs
 
-- Plan vivant : `plans/welcome_bot_forum_metiers.md`
+- Plan : `plans/welcome_bot_forum_metiers.md`
 - Index : `index.md`
+
+## Note outillage TubeRecognitionAI
+
+« Fix local SSH known_hosts » = **PC local seulement**. Pour supprimer le prompt MDP caméra : **Setup SSH + USB IP** (installe `authorized_keys`).

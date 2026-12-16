@@ -7,9 +7,13 @@ Bot d’accueil pour un forum des métiers : écran hôte (FastAPI + HTMX) + vis
 | Script | Rôle |
 |--------|------|
 | `0_setup.ps1` | Crée `.venv` et installe `requirements.txt` |
+| `0_setup_rpi.ps1` | SSH key sur le Pi (`WELCOMEBOT_RPI_*`) + Mosquitto |
 | `1_start_app.ps1` | Charge `.env`, utilise le venv, démarre l’app hôte |
+| `1_terminal2Rpi.ps1` | SSH interactif / commande / upload+exec script |
+| `2_deploy_to_rpi.ps1` | Deploy + kill residual + start on Pi **:8080** |
 | `run_tests.ps1` | Gate pytest + guardrails SOLID |
-| `Deploy-MaixCam.ps1` | Sync SSH de `maixcam/` vers la caméra |
+| `Deploy-MaixCam.ps1` | Deploy cam SSH (zip) ; `-InstallApp` → launcher |
+| `Package-MaixCam.ps1` | Package app sans MaixVision (`maixtool release`) |
 
 Helpers partagés : `scripts/common/`.
 
@@ -34,7 +38,8 @@ Ouvre `http://127.0.0.1:8000` (layout prévu portrait ; orientation configurable
 | Path | Rôle |
 |------|------|
 | `welcomebot/` | App PC (IHM, session, filtre, LLM) |
-| `maixcam/` | Code device uniquement |
+| `maixcam/cam1_gesture/` | App MaixCam1 (`main.py` MaixVision) |
+| `maixcam/cam2_depth/` | Réservé MaixCam2 profondeur |
 | `config/` | Stands démo + personas (avatar+alias) |
 | `tests/` | Unitaires + qualité |
 

@@ -1,10 +1,9 @@
 # Plan — Bot d’accueil forum des métiers
 
-Status : **brouillon v3** — décisions tranchées + socle scripts/host (Python 3.14 PC / 3.13 MaixCam).
-Date : 2026-03-09
+Status : **brouillon v4** — MaixCam1 + RPi USB/MQTT ; décisions UI/filtre inchangées.
+Date : 2026-03-16
 
 > `Agent.md`, `index.md` et `plans/` sont **commités** pour ne pas perdre le contexte au changement de PC.
-
 
 ## 1. Objectif
 
@@ -13,59 +12,57 @@ Accueillir des collégiens devant un écran, comprendre rapidement ce qu’ils c
 Contraintes fortes :
 
 - Latence perçue faible (phrases très courtes à l’écran)
-- Vision sur MaixCam2 (même Wi‑Fi) ; raisonnement sur LLM distant (LM Studio)
+- **MaixCam1** en USB NDIS vers le **Raspberry Pi** (écran) ; stream JpegStreamer + gestes
+- **MQTT sur le Pi** pour la télémétrie d’inférence ; LLM distant depuis le Pi/PC
 - **Filtre candidats local CPU typesafe** avant le LLM (3–5 stands max)
-- Code Python SOLID ; dossier device dédié `maixcam/` + script de deploy racine
+- Code Python SOLID ; `maixcam/` device + scripts racine (`0_setup_rpi.ps1`, …)
 - Stands configurables + **pin sur image plan** ; trajets SVG plus tard
 - Interaction **gestuelle / clic options** — pas de soft-keyboard
 - Orientation écran configurable (portrait événement / landscape dev)
+- IPs / users **uniquement via env** (jamais en dur dans les scripts)
 
 ## 2. Ce qui est le plus efficace (recommandation)
 
 | Couche | Rôle | Pourquoi |
 |--------|------|----------|
-| `maixcam/` sur MaixCam2 | Présence, proximité, geste 1–4, MJPEG | NPU ; pas de reload VLM |
-| PC `welcomebot/` | FastAPI+HTMX, session, **filtre local**, LLM JSON, plan/pin | Maintenable, testable |
-| LM Studio | Questions fun + copy + choix **parmi candidats seulement** | Gros modèle, JSON, thinking off |
-| Decision engine CPU | Réduit  N stands → 3–5 candidats | Typesafe, local, pas de quack LLM sur le shortlist |
+| MaixCam1 (`maixcam/`) | MJPEG + digits main ; publish MQTT | NPU léger ; pas de reload VLM |
+| Raspberry Pi | Mosquitto + WelcomeBot + écran | Proche caméra USB ; orchestre LLM |
+| PC (dev) | Même app / SSH vers Pi | Wi-Fi `WELCOMEBOT_RPI_HOST` |
+| LM Studio | Copy + choix **parmi candidats** | JSON, thinking off |
+| Decision engine CPU | N stands → 3–5 candidats | Typesafe, local |
 
-Éviter en v1 : VLM onboard dialogue, soft-keyboard, multi-sessions, trajets SVG (prévu v2 plan).
+Éviter en v1 : VLM onboard dialogue, soft-keyboard, multi-sessions, trajets SVG.
 
 ## 3. Architecture logique
 
 ```mermaid
 flowchart LR
-  subgraph device [maixcam/ sur MaixCam2]
-    CAM[Caméra]
-    YOLO[YOLO ± depth / pose]
-    GEST[Hand gesture digits]
-    API[Event + MJPEG API]
-    CAM --> YOLO --> API
-    CAM --> GEST --> API
+  subgraph cam [MaixCam1 USB NDIS]
+    SENS[Sensor]
+    GEST[Hand digits]
+    MJPEG[JpegStreamer]
+    PUB[MQTT publish]
+    SENS --> GEST --> PUB
+    SENS --> MJPEG
   end
 
-  subgraph host [welcomebot/ sur PC]
-    BRIDGE[Vision bridge]
-    SM[Session state machine]
-    FILT[CandidateFilter CPU]
-    LLM[LM Studio client]
-    WEB[Web UI + plan pin]
-    CFG[Stands + aliases + avatars]
-    BRIDGE --> SM
-    CFG --> FILT
-    CFG --> SM
-    SM --> FILT
-    FILT --> LLM
-    SM --> WEB
-    BRIDGE --> WEB
+  subgraph pi [Raspberry Pi]
+    MQTT[Mosquitto]
+    APP[welcomebot FastAPI+HTMX]
+    FILT[CandidateFilter]
+    LLM[LLM client]
+    UI[Écran portrait]
+    MQTT --> APP
+    MJPEG -->|HTTP pull| APP
+    APP --> FILT --> LLM
+    APP --> UI
   end
 
-  API -->|Wi-Fi LAN| BRIDGE
-  LLM -->|JSON parmi candidats| LMS[LM Studio]
-  WEB --> SCREEN[Écran forum]
+  PUB -->|USB LAN| MQTT
+  LLM -->|Internet| LMS[LM Studio / cloud]
 ```
 
-Deploy device : `.\Deploy-MaixCam.ps1` synchronise `maixcam/` → caméra (SSH).
+Deploy cam : `.\Deploy-MaixCam.ps1`. Bootstrap Pi : `.\0_setup_rpi.ps1`.
 
 ## 4. Machine d’états session
 
