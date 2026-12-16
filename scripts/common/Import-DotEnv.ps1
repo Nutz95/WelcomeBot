@@ -4,7 +4,8 @@
 function Import-DotEnv {
     param(
         [Parameter(Mandatory = $true)]
-        [string]$Path
+        [string]$Path,
+        [switch]$Overwrite
     )
 
     if (-not (Test-Path -LiteralPath $Path)) {
@@ -25,8 +26,10 @@ function Import-DotEnv {
         if (-not $name) {
             return
         }
-        if (-not [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($name))) {
-            return
+        if (-not $Overwrite) {
+            if (-not [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($name))) {
+                return
+            }
         }
         [Environment]::SetEnvironmentVariable($name, $value, "Process")
     }
