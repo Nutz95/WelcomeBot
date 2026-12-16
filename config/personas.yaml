@@ -1,0 +1,41 @@
+# Curated avatar + fun alias pairs. Session draws 3–4 at random; LLM never invents names.
+personas:
+  - id: croissant
+    alias: Capitaine Croissant
+    avatar_label: Croissant casqué
+    avatar_asset: avatars/croissant.svg
+
+  - id: pixel
+    alias: Pixel le Héroïque
+    avatar_label: Pixel souriant
+    avatar_asset: avatars/pixel.svg
+
+  - id: nugget
+    alias: Chef Nugget
+    avatar_label: Nugget toqué
+    avatar_asset: avatars/nugget.svg
+
+  - id: comet
+    alias: Comète Turbo
+    avatar_label: Comète
+    avatar_asset: avatars/comet.svg
+
+  - id: kiwi
+    alias: Kiwi Radar
+    avatar_label: Kiwi explorateur
+    avatar_asset: avatars/kiwi.svg
+
+  - id: bolt
+    alias: Éclair Bidouille
+    avatar_label: Éclair
+    avatar_asset: avatars/bolt.svg
+
+  - id: mango
+    alias: Mangue Mission
+    avatar_label: Mangue
+    avatar_asset: avatars/mango.svg
+
+  - id: robot
+    alias: Robo-Crêpe
+    avatar_label: Mini robot
+    avatar_asset: avatars/robot.svg

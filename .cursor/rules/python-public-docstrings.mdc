@@ -1,0 +1,29 @@
+---
+description: Public Python classes, functions, and methods must have docstrings
+globs: "**/*.py"
+alwaysApply: true
+---
+
+# Public docstrings
+
+Every **public** class, function, and method (name does not start with `_`) must have a docstring.
+
+Private helpers (`_parse`, `_load`, …) are exempt. Tests are scanned by project policy (often skipped by `PublicDocstringGuard`).
+
+## Required
+
+```python
+def load_stands(path: Path) -> list[StandRecord]:
+    """Load stands YAML into typed records."""
+```
+
+## Forbidden
+
+```python
+def load_stands(path: Path) -> list[StandRecord]:
+    raw = path.read_text()
+```
+
+Exemption marker (rare): `# solid-public-docstring: <reason>` on a preceding line.
+
+Enforced by `python_guardrails.PublicDocstringGuard`.

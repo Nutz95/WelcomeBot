@@ -1,0 +1,33 @@
+id: welcomebot
+name: WelcomeBot
+version: 1.0.3
+author: WelcomeBot
+icon: ''
+desc: Body pose arm angle, MJPEG stream, MQTT keypoints
+files:
+  - app.yaml
+  - main.py
+  - arm_angle_sample.py
+  - cvi_runtime_preloader.py
+  - exit_button_rect.py
+  - exit_overlay.py
+  - exit_touch_button.py
+  - frame_ticket.py
+  - jpeg_stream_service.py
+  - keypoint_visibility.py
+  - landmark_point.py
+  - largest_facing_pose.py
+  - latest_mqtt_sender.py
+  - launcher_releaser.py
+  - maix_pose_backend.py
+  - mqtt_publisher.py
+  - pose_body.py
+  - pose_detection_view.py
+  - pose_event.py
+  - pose_point_parser.py
+  - pose_reader.py
+  - pose_sample.py
+  - pose_source_port.py
+  - right_arm_angle.py
+  - run_ssh.sh
+  - streamable_frame.py

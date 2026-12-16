@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../CursorCodingSkills"
+		},
+		{
+			"path": "../MaixPy"
+		},
+		{
+			"path": "../MaixCDK"
+		},
+		{
+			"path": "../TubeRecognitionAI"
+		}
+	],
+	"settings": {}
+}

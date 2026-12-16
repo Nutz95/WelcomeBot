@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Layered env files (base .env already ignored above)
+.env.*
+!.env.example

@@ -1,0 +1,35 @@
+---
+description: Exactly one C++ type per public header on ESP / firmware trees
+globs: "**/*.{h,hpp}"
+alwaysApply: true
+---
+
+# One type per ESP / C++ header
+
+## Hard rules
+
+1. **One** top-level type definition per public `.h` / `.hpp`
+   (`class`, `struct`, `enum`, `enum class`)
+2. **No nested classes** — move the inner type to its own header
+3. Collaborator / DTO / enum / result object → each gets its own file
+4. Prefer many small headers over packing types “to save includes”
+5. Free functions belong next to the **single** type they serve, not on an unrelated aggregate header
+
+## Split smells
+
+| Smell | Fix |
+|-------|-----|
+| `Link` enum + `FlowEdge` + `OverviewFlow` in one file | three headers |
+| Board document + eight page field structs | one header per struct |
+| Aggregate widgets header declaring cell/row factories | move decls onto the owned type’s header |
+
+## Allowed
+
+- Module-level functions next to the single type they serve
+- Constants / private helpers in the same header as that type
+- Aggregate that embeds other types via `#include` (still one type defined in the file)
+
+## Enforcement
+
+Opt the tree into `esp_cpp_guardrails` `-OneTypePerHeaderRoots`. Skill:
+`esp-one-type-per-file`.

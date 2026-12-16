@@ -1,0 +1,59 @@
+# Demo seed for forum-des-métiers simulation. Replace with real stands later.
+floorplan:
+  image: assets/floorplan-demo.png
+  note: Placeholder image path; pin coords are normalized 0..1.
+
+stands:
+  - id: cuisine
+    index: 0
+    title: École de cuisine
+    short_pitch: Créer, goûter, travailler en brigade.
+    tags: [cuisine, creativite, manuel]
+    subjects: [technologie, svt]
+    activities: [creer, gouter, fabriquer]
+    map_pin: { x: 0.22, y: 0.35 }
+
+  - id: developpement
+    index: 1
+    title: Métiers du développement
+    short_pitch: Imaginer des applis et résoudre des puzzles logiques.
+    tags: [code, logique, digital]
+    subjects: [maths, technologie]
+    activities: [inventer, jouer, creer]
+    map_pin: { x: 0.48, y: 0.42 }
+
+  - id: chauffeur
+    index: 2
+    title: Conducteur routier
+    short_pitch: Prendre la route, responsabilité, grand véhicule.
+    tags: [conduite, mobilite, terrain]
+    subjects: [technologie]
+    activities: [bouger, conduire, voyager]
+    map_pin: { x: 0.70, y: 0.55 }
+
+  - id: armee
+    index: 3
+    title: Armée de terre / marine
+    short_pitch: Engagement, sport, missions d’équipe.
+    tags: [engagement, sport, equipe]
+    subjects: [eps, histoire]
+    activities: [bouger, aider, explorer]
+    map_pin: { x: 0.30, y: 0.72 }
+
+  - id: gendarmerie
+    index: 4
+    title: Gendarmerie
+    short_pitch: Protéger, enquêter, servir au quotidien.
+    tags: [securite, aide, enquete]
+    subjects: [histoire, emc]
+    activities: [aider, enquete, bouger]
+    map_pin: { x: 0.62, y: 0.28 }
+
+  - id: sante
+    index: 5
+    title: Métiers de la santé
+    short_pitch: Soigner, écouter, travailler au contact des gens.
+    tags: [soin, aide, science]
+    subjects: [svt, physique]
+    activities: [aider, apprendre, ecouter]
+    map_pin: { x: 0.78, y: 0.68 }
