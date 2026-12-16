@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-orientation="{{ orientation }}">
+<html lang="fr" data-orientation="{{ orientation }}" data-ui-profile="{{ ui_profile }}" data-ui-poll-ms="{{ ui_poll_ms }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/static/attract.css">
   <link rel="stylesheet" href="/static/choice_board.css">
 </head>
-<body>
+<body class="ui-{{ ui_profile }}">
   <div class="shell">
     <svg id="choice-links" class="choice-links" aria-hidden="true" preserveAspectRatio="none"></svg>
     <main class="stage">
@@ -64,7 +64,7 @@
         <img id="cam-preview" src="/cam/stream" alt="Aperçu caméra">
         <canvas id="landmark-overlay" class="landmark-overlay" aria-hidden="true"></canvas>
       </figure>
-      <figure class="hand-zoom" aria-label="Haut du corps">
+      <figure class="hand-zoom" aria-label="Haut du corps" data-kiosk-hide>
         <canvas id="hand-zoom-canvas"></canvas>
       </figure>
     </aside>

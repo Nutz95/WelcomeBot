@@ -150,6 +150,11 @@ h1 {
   height: 100%;
 }
 
+body.ui-kiosk .demo-bar,
+body.ui-kiosk [data-kiosk-hide] {
+  display: none;
+}
+
 .gesture-badge {
   display: flex;
   align-items: baseline;

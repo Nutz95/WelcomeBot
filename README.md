@@ -33,6 +33,8 @@ copy .env.example .env
 
 Ouvre `http://127.0.0.1:8000` (layout prévu portrait ; orientation configurable plus tard).
 
+Sur un **Raspberry Pi 3B**, préfère **Chromium** en kiosk plutôt que Firefox (MJPEG + canvas y sont nettement plus lourds). Mets `WELCOMEBOT_UI_PROFILE=kiosk` dans `.env` pour alléger la page (pas de zoom / barre démo, poll pose plus espacé).
+
 ## Layout
 
 | Path | Rôle |

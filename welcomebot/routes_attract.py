@@ -32,5 +32,7 @@ async def attract_page(request: Request) -> HTMLResponse:
             "cam_stream_url": settings.cam_stream_url,
             "choice_hold_sec": settings.choice_hold_sec,
             "choice_idle_sec": settings.choice_idle_sec,
+            "ui_profile": settings.ui_profile,
+            "ui_poll_ms": settings.ui_poll_ms,
         },
     )

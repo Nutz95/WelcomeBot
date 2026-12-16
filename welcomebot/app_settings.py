@@ -15,6 +15,8 @@ class AppSettings:
     display_orientation: str
     choice_hold_sec: float
     choice_idle_sec: float
+    ui_profile: str
+    ui_poll_ms: int
 
     @staticmethod
     def from_env() -> "AppSettings":
@@ -30,6 +32,11 @@ class AppSettings:
         orientation = os.environ.get("WELCOMEBOT_DISPLAY_ORIENTATION", "portrait")
         hold_sec = float(os.environ.get("WELCOMEBOT_CHOICE_HOLD_SEC", "3"))
         idle_sec = float(os.environ.get("WELCOMEBOT_CHOICE_IDLE_SEC", "5"))
+        profile = os.environ.get("WELCOMEBOT_UI_PROFILE", "desktop").strip().lower()
+        if profile not in {"desktop", "kiosk"}:
+            profile = "desktop"
+        poll_default = "250" if profile == "kiosk" else "200"
+        poll_ms = int(os.environ.get("WELCOMEBOT_UI_POLL_MS", poll_default))
         return AppSettings(
             mqtt_host=mqtt_host,
             mqtt_port=mqtt_port,
@@ -38,4 +45,6 @@ class AppSettings:
             display_orientation=orientation,
             choice_hold_sec=hold_sec,
             choice_idle_sec=idle_sec,
+            ui_profile=profile,
+            ui_poll_ms=max(50, poll_ms),
         )

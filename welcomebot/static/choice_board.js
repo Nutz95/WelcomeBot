@@ -22,6 +22,9 @@ export class ChoiceBoard {
     this._armVisible = true;
     this._paintedCount = 0;
     this._drawnZone = -1;
+    this._gaugeKey = "";
+    this._holdKey = "";
+    this._lastReadout = "";
     this._track = document.getElementById("choice-track");
     this._slices = document.getElementById("gauge-slices");
     this._needle = document.getElementById("gauge-needle");
@@ -55,19 +58,36 @@ export class ChoiceBoard {
 
   /**Apply one shared pose poll payload.*/
   onPose(payload) {
+    if (payload.unchanged) {
+      return;
+    }
     this._follower.onPose(payload);
   }
 
   _tick(now) {
     const zone = this._liveZone();
     const step = this._hold.note(zone, now);
-    this._drawSlices(zone);
-    this._drawNeedle(this._displayAngle());
-    this._paintZone(zone);
+    const angle = this._displayAngle();
+    const gaugeKey = `${this._count}:${zone}:${Math.round(angle)}:${this._armVisible}`;
+    if (gaugeKey !== this._gaugeKey) {
+      this._gaugeKey = gaugeKey;
+      this._drawSlices(zone);
+      this._drawNeedle(angle);
+      this._paintZone(zone);
+    }
     this._ensureChips();
-    this._paintHold(step);
+    const holdBucket = Math.floor(step.progress * 20);
+    const holdKey = `${step.holdingZone}:${holdBucket}:${step.lockedZone}:${step.justLocked}`;
+    if (holdKey !== this._holdKey) {
+      this._holdKey = holdKey;
+      this._paintHold(step);
+    }
     if (this._angleReadout && this._armVisible) {
-      this._angleReadout.textContent = `${Math.round(this._angle)}°`;
+      const text = `${Math.round(this._angle)}°`;
+      if (text !== this._lastReadout) {
+        this._lastReadout = text;
+        this._angleReadout.textContent = text;
+      }
     }
     this._frame = window.requestAnimationFrame((next) => this._tick(next));
   }
