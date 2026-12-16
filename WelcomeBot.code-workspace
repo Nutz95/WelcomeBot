@@ -11,6 +11,9 @@
 		},
 		{
 			"path": "../MaixCDK"
+		},
+		{
+			"path": "../TubeRecognitionAI"
 		}
 	],
 	"settings": {}
