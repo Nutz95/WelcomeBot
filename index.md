@@ -38,6 +38,11 @@ Commité avec `Agent.md` et `plans/` pour survivre aux changements de PC.
 | `persona_pair` | Avatar+alias pairé |
 | `stands_loader` | YAML → stands |
 | `personas_loader` | YAML → personas |
+| `flow_loader` / `dialogue_session` / `kiosk_dialogue` | Parcours visiteur, reset, timeouts |
+| `lmstudio_client` / `lmstudio_health` | LM Studio, contexte, JSON structuré |
+| `stand_profiler` / `stand_profile_text` | Analyse des stands au démarrage (familles, traits, stratégie) |
+| `static/finish_panel.js` / `timeout_meter.js` | Conseil final, carte des stands, compteurs de redémarrage |
+| `routes_session` | `GET /api/session`, `POST /api/session/choose` |
 | `repo_paths` | Racine repo / config |
 | `config_path_templates` | Dossier Jinja |
 
@@ -55,6 +60,9 @@ Commité avec `Agent.md` et `plans/` pour survivre aux changements de PC.
 |------|------|
 | `config/stands.yaml` | Seed démo stands + `map_pin` |
 | `config/personas.yaml` | Seed avatar+alias |
+| `config/flow.yaml` | Textes d'écran, timeouts, choix reset |
+| `config/llm/` | Schéma JSON et paramètres attendus du modèle |
+| `config/prompts/` | Prompts éditables |
 
 ## Tests
 

@@ -164,7 +164,7 @@ if [ -f .env ]; then
   . <(tr -d '\r' < .env)
   set +a
 fi
-exec "\$APP_DIR/.venv/bin/python" -m uvicorn welcomebot.app_factory:app --host 0.0.0.0 --port "\$WEB_PORT"
+exec "\$APP_DIR/.venv/bin/python" -m uvicorn welcomebot.app_factory:app --host 0.0.0.0 --port "\$WEB_PORT" --no-access-log
 EOF
 )
 
@@ -182,7 +182,7 @@ if [ -f .env ]; then
   . <(tr -d '\r' < .env)
   set +a
 fi
-setsid "\$APP_DIR/.venv/bin/python" -m uvicorn welcomebot.app_factory:app --host 0.0.0.0 --port "\$WEB_PORT" \
+setsid "\$APP_DIR/.venv/bin/python" -m uvicorn welcomebot.app_factory:app --host 0.0.0.0 --port "\$WEB_PORT" --no-access-log \
   >"\$APP_DIR/logs/web.log" 2>&1 </dev/null &
 echo "\$!"
 EOF

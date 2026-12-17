@@ -20,7 +20,7 @@ Import-DotEnv -Path (Join-Path $Root ".env")
 $python = Resolve-WelcomeBotVenv -RepoRoot $Root
 
 Write-Step -Message "Start welcomebot on http://${HostAddress}:$Port"
-& $python -m uvicorn welcomebot.app_factory:app --host $HostAddress --port $Port --reload
+& $python -m uvicorn welcomebot.app_factory:app --host $HostAddress --port $Port --reload --no-access-log
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
