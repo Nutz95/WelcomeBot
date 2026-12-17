@@ -1,36 +1,35 @@
 import { ChoiceHold } from "./choice_hold.js";
+import { escapeXml } from "./xml_text.js";
 import { HORIZON_LIMIT_DEG, VALID_HALF_DEG, sectorEdges, sectorMidAngle, zoneForAngle } from "./choice_geometry.js";
 import { PoseAngleFollower } from "./pose_angle_follower.js";
 
-const PRESETS = {
-  2: ["Oui, on commence", "Non, pas maintenant"],
-  3: ["Métiers techniques", "Rencontrer un stand", "Je regarde seulement"],
-  4: ["Industrie", "Numérique", "Santé", "Artisanat"],
-};
-
-const CX = 186;
-const CY = 180;
 const RADIUS = 150;
 const PARK_ANGLE = -75;
 
 export class ChoiceBoard {
-  /**Wire the demo gauge, the dwell timer, and the question chips.*/
+  /**Wire the session gauge, the dwell timer, and the question chips.*/
 
   constructor() {
-    this._count = 4;
+    this._count = 0;
     this._angle = 0;
     this._armVisible = true;
-    this._paintedCount = 0;
+    this._paintedKey = "";
     this._drawnZone = -1;
     this._gaugeKey = "";
     this._holdKey = "";
     this._lastReadout = "";
+    this._chips = [];
+    this._labelKey = "";
+    this._inputEnabled = true;
+    this._onLocked = null;
+    this._onZone = null;
     this._track = document.getElementById("choice-track");
     this._slices = document.getElementById("gauge-slices");
     this._needle = document.getElementById("gauge-needle");
     this._zoneValue = document.getElementById("zone-value");
     this._angleReadout = document.getElementById("arm-angle-readout");
     this._svg = document.getElementById("arm-gauge");
+    this._slot = document.getElementById("gauge-slot");
     this._links = document.getElementById("choice-links");
     this._shell = document.querySelector(".shell");
     const holdSec = Number(this._track?.dataset.holdSec || "3");
@@ -44,16 +43,63 @@ export class ChoiceBoard {
     });
   }
 
-  /**Attach demo controls and start the dwell loop.*/
+  /**Attach arm controls and start the dwell loop.*/
   start() {
     if (!this._track || !this._slices || !this._svg) {
       return;
     }
-    this._bindCounts();
     this._bindArm();
     this._follower.bind();
     window.addEventListener("resize", () => this._placeChips());
-    this._frame = window.requestAnimationFrame((now) => this._tick(now));
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => this._placeChips());
+      const prompt = document.querySelector(".prompt");
+      const finish = document.getElementById("finish-panel");
+      if (prompt) {
+        observer.observe(prompt);
+      }
+      if (finish) {
+        observer.observe(finish);
+      }
+    }
+    this._tickHandle = window.requestAnimationFrame((now) => this._tick(now));
+  }
+
+  /**Replace the chips. The same list does not reset the dwell timer.*/
+  applyDeck(chips) {
+    const deck = Array.isArray(chips) ? chips : [];
+    const count = deck.reduce((max, chip) => Math.max(max, Number(chip.zone) || 0), 0);
+    const signature = `${count}:${deck.map((chip) => `${chip.zone}:${chip.avatar || ""}:${chip.label}`).join("|")}`;
+    if (signature === this._labelKey) {
+      return;
+    }
+    this._labelKey = signature;
+    this._chips = deck.slice();
+    this._count = count;
+    this._hold.reset();
+    this._gaugeKey = "";
+    this._drawnZone = -1;
+    this._drawSlices(0);
+    this._drawNeedle(this._displayAngle());
+    this._ensureChips();
+  }
+
+  /**When false, the arm still draws but cannot lock a choice.*/
+  setInputEnabled(enabled) {
+    this._inputEnabled = enabled;
+    if (!enabled) {
+      this._hold.reset();
+    }
+  }
+
+  /**Fire once when a zone has been held long enough.*/
+  onLocked(handler) {
+    this._onLocked = handler;
+  }
+
+  /**Fire while the arm sits in a valid zone, so the idle clock can reset.*/
+  onZone(handler) {
+    this._onZone = handler;
   }
 
   /**Apply one shared pose poll payload.*/
@@ -65,8 +111,18 @@ export class ChoiceBoard {
   }
 
   _tick(now) {
-    const zone = this._liveZone();
+    if (this._count < 2) {
+      this._tickHandle = window.requestAnimationFrame((next) => this._tick(next));
+      return;
+    }
+    const zone = this._inputEnabled ? this._liveZone() : 0;
+    if (zone > 0 && this._onZone) {
+      this._onZone(zone);
+    }
     const step = this._hold.note(zone, now);
+    if (step.justLocked && this._onLocked) {
+      this._onLocked(step.lockedZone);
+    }
     const angle = this._displayAngle();
     const gaugeKey = `${this._count}:${zone}:${Math.round(angle)}:${this._armVisible}`;
     if (gaugeKey !== this._gaugeKey) {
@@ -89,7 +145,7 @@ export class ChoiceBoard {
         this._angleReadout.textContent = text;
       }
     }
-    this._frame = window.requestAnimationFrame((next) => this._tick(next));
+    this._tickHandle = window.requestAnimationFrame((next) => this._tick(next));
   }
 
   _liveZone() {
@@ -101,21 +157,6 @@ export class ChoiceBoard {
 
   _displayAngle() {
     return this._armVisible ? this._angle : PARK_ANGLE;
-  }
-
-  _bindCounts() {
-    const buttons = document.querySelectorAll("[data-choice-count]");
-    for (const button of buttons) {
-      button.addEventListener("click", () => {
-        this._count = Number(button.getAttribute("data-choice-count"));
-        this._paintedCount = 0;
-        this._drawnZone = -1;
-        this._hold.reset();
-        for (const other of buttons) {
-          other.setAttribute("aria-pressed", other === button ? "true" : "false");
-        }
-      });
-    }
   }
 
   _bindArm() {
@@ -135,6 +176,10 @@ export class ChoiceBoard {
 
   _drawSlices(activeZone) {
     const signature = `${this._count}:${activeZone}:${this._armVisible}:${this._angle >= 0}`;
+    const frame = this._frame();
+    if (!frame || !this._slices) {
+      return;
+    }
     if (this._drawnZone === signature && this._slices.childElementCount > 0) {
       return;
     }
@@ -142,36 +187,37 @@ export class ChoiceBoard {
     const bottomActive = !this._armVisible || (activeZone === 0 && this._angle < 0);
     const topActive = this._armVisible && activeZone === 0 && this._angle > 0;
     const parts = [
-      this._wedge(-HORIZON_LIMIT_DEG, -VALID_HALF_DEG, "gauge-slice gauge-slice--rest", bottomActive),
-      this._wedge(VALID_HALF_DEG, HORIZON_LIMIT_DEG, "gauge-slice gauge-slice--rest", topActive),
+      this._wedge(-HORIZON_LIMIT_DEG, -VALID_HALF_DEG, "gauge-slice gauge-slice--rest", bottomActive, frame),
+      this._wedge(VALID_HALF_DEG, HORIZON_LIMIT_DEG, "gauge-slice gauge-slice--rest", topActive, frame),
     ];
     for (let zone = 1; zone <= this._count; zone += 1) {
       const edges = sectorEdges(zone, this._count);
-      parts.push(this._wedge(edges.end, edges.start, `gauge-slice gauge-slice--zone-${zone}`, zone === activeZone));
+      parts.push(this._wedge(edges.end, edges.start, `gauge-slice gauge-slice--zone-${zone}`, zone === activeZone, frame));
     }
     this._slices.innerHTML = parts.join("");
   }
 
-  _wedge(fromDeg, toDeg, className, active) {
+  _wedge(fromDeg, toDeg, className, active, frame) {
     const steps = Math.max(2, Math.ceil(Math.abs(toDeg - fromDeg) / 3));
     const rim = [];
     for (let step = 0; step <= steps; step += 1) {
       const deg = fromDeg + ((toDeg - fromDeg) * step) / steps;
-      const point = this._point(deg, RADIUS);
+      const point = this._point(deg, RADIUS, frame);
       rim.push(`${point.x} ${point.y}`);
     }
     const activeClass = active ? " is-active" : "";
-    const d = `M ${CX} ${CY} L ${rim.join(" L ")} Z`;
+    const d = `M ${frame.cx} ${frame.cy} L ${rim.join(" L ")} Z`;
     return `<path class="${className}${activeClass}" d="${d}" />`;
   }
 
   _drawNeedle(angleDeg) {
-    if (!this._needle) {
+    const frame = this._frame();
+    if (!this._needle || !frame) {
       return;
     }
-    const tip = this._point(angleDeg, RADIUS * 0.86);
-    const left = this._offset(angleDeg, 12, 15);
-    const right = this._offset(angleDeg, 12, -15);
+    const tip = this._point(angleDeg, RADIUS * 0.86, frame);
+    const left = this._offset(angleDeg, 12, 15, frame);
+    const right = this._offset(angleDeg, 12, -15, frame);
     this._needle.setAttribute("points", [
       `${tip.x},${tip.y}`,
       `${left.x},${left.y}`,
@@ -186,17 +232,21 @@ export class ChoiceBoard {
   }
 
   _ensureChips() {
-    if (this._paintedCount === this._count) {
+    if (this._chips.length === 0 || this._paintedKey === this._labelKey) {
       return;
     }
-    const labels = PRESETS[this._count];
-    const chips = labels.map((label, index) => {
-      const zone = index + 1;
-      return `<button type="button" class="choice-chip choice-chip--zone-${zone}" data-zone="${zone}" aria-pressed="false"><span class="choice-chip__index"><span class="choice-chip__index-fill"></span><span class="choice-chip__digit">${zone}</span></span><span class="choice-chip__text">${label}</span></button>`;
+    const chips = this._chips.map((chip) => {
+      const zone = Number(chip.zone);
+      const text = escapeXml(chip.label);
+      const avatar = chip.avatar || "";
+      const mark = avatar
+        ? `<img class="choice-chip__avatar" src="${escapeXml(avatar)}" alt="">`
+        : `<span class="choice-chip__digit">${zone}</span>`;
+      return `<button type="button" class="choice-chip choice-chip--zone-${zone}" data-zone="${zone}" aria-pressed="false"><span class="choice-chip__index"><span class="choice-chip__index-fill"></span>${mark}</span><span class="choice-chip__text">${text}</span></button>`;
     });
     this._track.innerHTML = chips.join("");
-    this._paintedCount = this._count;
-    window.requestAnimationFrame(() => this._placeChips());
+    this._paintedKey = this._labelKey;
+    this._placeChips();
   }
 
   _paintHold(step) {
@@ -225,55 +275,81 @@ export class ChoiceBoard {
 
   _placeChips() {
     const chips = [...this._track.querySelectorAll(".choice-chip")];
-    const gauge = this._svg.getBoundingClientRect();
-    const track = this._track.getBoundingClientRect();
-    const shell = this._shell?.getBoundingClientRect();
-    if (!chips.length || gauge.height < 1 || track.height < 1 || !shell) {
+    const visible = chips.filter((chip) => chip.getClientRects().length > 0);
+    this._alignGauge(visible);
+    const frame = this._frame();
+    if (!this._svg) {
       return;
     }
-    const fit = this._gaugeFit(gauge);
-    const rims = chips.map((chip) => {
+    const gauge = this._svg.getBoundingClientRect();
+    const shell = this._shell?.getBoundingClientRect();
+    if (!frame || !visible.length || gauge.width < 1 || gauge.height < 1 || !shell) {
+      return;
+    }
+    const rims = visible.map((chip) => {
       const zone = Number(chip.getAttribute("data-zone"));
-      const point = this._point(sectorMidAngle(zone, this._count), RADIUS);
+      const point = this._point(sectorMidAngle(zone, this._count), RADIUS, frame);
       return {
         chip,
         zone,
-        x: gauge.left + fit.offsetX + point.x * fit.scale,
-        y: gauge.top + fit.offsetY + point.y * fit.scale,
+        x: gauge.left + point.x * (gauge.width / frame.width),
+        y: gauge.top + point.y * (gauge.height / frame.height),
       };
     });
-    const centers = this._spreadCenters(rims.map((rim) => rim.y - track.top), chips);
-    for (let index = 0; index < chips.length; index += 1) {
-      chips[index].style.top = `${centers[index]}px`;
-    }
     this._drawLinks(rims, shell);
   }
 
-  _gaugeFit(gauge) {
-    const scale = Math.min(gauge.width / 200, gauge.height / 360);
-    return {
-      scale,
-      offsetX: (gauge.width - 200 * scale) / 2,
-      offsetY: (gauge.height - 360 * scale) / 2,
-    };
+  _alignGauge(chips) {
+    const frame = this._frame();
+    const slot = this._slot?.getBoundingClientRect();
+    if (!frame || !slot || slot.height < 1 || slot.width < 1 || chips.length < 1 || this._count < 2) {
+      return;
+    }
+    const scale = this._gaugeScale(chips, slot, frame);
+    const height = frame.height * scale;
+    const anchor = chips[0];
+    const zone = Number(anchor.getAttribute("data-zone"));
+    const localY = this._point(sectorMidAngle(zone, this._count), RADIUS, frame).y;
+    const chipBox = anchor.getBoundingClientRect();
+    const chipY = chipBox.top + chipBox.height / 2;
+    let top = chipY - slot.top - localY * scale;
+    const bar = document.getElementById("session-timeout")?.getBoundingClientRect();
+    const limit = bar && bar.height > 0 ? bar.top - slot.top - height - 8 : slot.height - height;
+    top = Math.max(-slot.top, Math.min(top, limit));
+    this._svg.style.bottom = "auto";
+    this._svg.style.right = "0";
+    this._svg.style.width = `${frame.width * scale}px`;
+    this._svg.style.height = `${height}px`;
+    this._svg.style.top = `${top}px`;
   }
 
-  _spreadCenters(targets, chips) {
-    const gap = 28;
-    const centers = targets.slice();
-    for (let index = 1; index < centers.length; index += 1) {
-      const min = centers[index - 1] + chips[index - 1].offsetHeight / 2 + gap + chips[index].offsetHeight / 2;
-      if (centers[index] < min) {
-        centers[index] = min;
-      }
+  _gaugeScale(chips, slot, frame) {
+    const maxScale = Math.min(slot.width / frame.width, slot.height / frame.height);
+    if (chips.length < 2) {
+      return maxScale;
     }
-    for (let index = centers.length - 2; index >= 0; index -= 1) {
-      const max = centers[index + 1] - chips[index + 1].offsetHeight / 2 - gap - chips[index].offsetHeight / 2;
-      if (centers[index] > max) {
-        centers[index] = max;
-      }
+    const first = chips[0].getBoundingClientRect();
+    const last = chips[chips.length - 1].getBoundingClientRect();
+    const y1 = first.top + first.height / 2;
+    const yN = last.top + last.height / 2;
+    const local1 = this._point(sectorMidAngle(Number(chips[0].getAttribute("data-zone")), this._count), RADIUS, frame).y;
+    const localN = this._point(sectorMidAngle(Number(chips[chips.length - 1].getAttribute("data-zone")), this._count), RADIUS, frame).y;
+    const span = localN - local1;
+    if (span < 1) {
+      return maxScale;
     }
-    return centers;
+    return Math.max(maxScale * 0.55, Math.min((yN - y1) / span, maxScale));
+  }
+
+  _frame() {
+    const box = this._svg?.viewBox?.baseVal;
+    const pivot = this._svg?.querySelector(".gauge-pivot");
+    const cx = Number(pivot?.getAttribute("cx"));
+    const cy = Number(pivot?.getAttribute("cy"));
+    if (!box || box.width < 1 || box.height < 1 || !cx || !cy) {
+      return null;
+    }
+    return { width: box.width, height: box.height, cx, cy };
   }
 
   _drawLinks(rims, shell) {
@@ -293,8 +369,8 @@ export class ChoiceBoard {
     this._links.innerHTML = lines.join("");
   }
 
-  _offset(angleDeg, along, side) {
-    const base = this._point(angleDeg, along);
+  _offset(angleDeg, along, side, frame) {
+    const base = this._point(angleDeg, along, frame);
     const sideRad = ((angleDeg + 90) * Math.PI) / 180;
     return {
       x: base.x - side * Math.cos(sideRad),
@@ -302,11 +378,12 @@ export class ChoiceBoard {
     };
   }
 
-  _point(angleDeg, radius) {
+  _point(angleDeg, radius, frame) {
     const rad = (angleDeg * Math.PI) / 180;
     return {
-      x: CX - radius * Math.cos(rad),
-      y: CY - radius * Math.sin(rad),
+      x: frame.cx - radius * Math.cos(rad),
+      y: frame.cy - radius * Math.sin(rad),
     };
   }
 }
+
