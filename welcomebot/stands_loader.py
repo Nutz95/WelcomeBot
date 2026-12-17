@@ -1,15 +1,13 @@
 """Load demo/production stands YAML into StandRecord values."""
 
 from pathlib import Path
-from typing import TypeAlias, cast
+from typing import cast
 
 import yaml
 
 from welcomebot.map_pin import MapPin
 from welcomebot.stand_record import StandRecord
-
-StandYamlValue: TypeAlias = str | int | float | list[str] | dict[str, float]
-StandYamlMap: TypeAlias = dict[str, StandYamlValue]
+from welcomebot.yaml_fields import YamlMap, yaml_float, yaml_int, yaml_str, yaml_str_list
 
 
 def load_stands(path: Path) -> list[StandRecord]:
@@ -24,57 +22,22 @@ def load_stands(path: Path) -> list[StandRecord]:
     for item in stands_raw:
         if not isinstance(item, dict):
             raise ValueError("each stand must be a mapping")
-        result.append(_parse_stand(cast(StandYamlMap, item)))
+        result.append(_parse_stand(cast(YamlMap, item)))
     return result
 
 
-def _parse_stand(item: StandYamlMap) -> StandRecord:
+def _parse_stand(item: YamlMap) -> StandRecord:
     pin_raw = item.get("map_pin")
     if not isinstance(pin_raw, dict):
         raise ValueError(f"stand {item.get('id')!r} missing map_pin")
-    pin = cast(dict[str, float], pin_raw)
-    tags = item.get("tags")
-    subjects = item.get("subjects")
-    activities = item.get("activities")
+    pin = cast(YamlMap, pin_raw)
     return StandRecord(
-        id=_require_str(item, "id"),
-        index=_require_int(item, "index"),
-        title=_require_str(item, "title"),
-        short_pitch=_require_str(item, "short_pitch"),
-        tags=_string_list(tags if isinstance(tags, list) else None),
-        subjects=_string_list(subjects if isinstance(subjects, list) else None),
-        activities=_string_list(activities if isinstance(activities, list) else None),
-        map_pin=MapPin(x=_require_float(pin, "x"), y=_require_float(pin, "y")),
+        id=yaml_str(item, "id"),
+        index=yaml_int(item, "index"),
+        title=yaml_str(item, "title"),
+        short_pitch=yaml_str(item, "short_pitch"),
+        tags=yaml_str_list(item, "tags"),
+        subjects=yaml_str_list(item, "subjects"),
+        activities=yaml_str_list(item, "activities"),
+        map_pin=MapPin(x=yaml_float(pin, "x"), y=yaml_float(pin, "y")),
     )
-
-
-def _require_str(item: StandYamlMap, key: str) -> str:
-    value = item.get(key)
-    if not isinstance(value, str) or value.strip() == "":
-        raise ValueError(f"missing string field {key!r}")
-    return value
-
-
-def _require_int(item: StandYamlMap, key: str) -> int:
-    value = item.get(key)
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise ValueError(f"missing int field {key!r}")
-    return value
-
-
-def _require_float(item: dict[str, float], key: str) -> float:
-    value = item.get(key)
-    if value is None:
-        raise ValueError(f"missing float field {key!r}")
-    return float(value)
-
-
-def _string_list(value: list[str] | None) -> list[str]:
-    if value is None:
-        return []
-    result: list[str] = []
-    for entry in value:
-        if not isinstance(entry, str):
-            raise ValueError("tag lists must contain strings")
-        result.append(entry)
-    return result

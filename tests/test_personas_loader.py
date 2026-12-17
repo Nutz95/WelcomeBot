@@ -9,3 +9,4 @@ def test_load_demo_personas() -> None:
     assert len(personas) >= 4
     assert personas[0].alias
     assert personas[0].avatar_asset
+    assert personas[0].voice

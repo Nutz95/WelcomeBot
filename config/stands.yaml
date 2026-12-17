@@ -57,3 +57,30 @@ stands:
     subjects: [svt, physique]
     activities: [aider, apprendre, ecouter]
     map_pin: { x: 0.78, y: 0.68 }
+
+  - id: robotique
+    index: 6
+    title: Robotique
+    short_pitch: Assembler, programmer et faire bouger une machine.
+    tags: [robot, mecanique, code]
+    subjects: [technologie, maths, physique]
+    activities: [construire, programmer, tester]
+    map_pin: { x: 0.14, y: 0.58 }
+
+  - id: intelligence-artificielle
+    index: 7
+    title: Intelligence artificielle
+    short_pitch: Apprendre à une machine à reconnaître, trier et répondre.
+    tags: [ia, donnees, logique]
+    subjects: [maths, technologie, nsi]
+    activities: [entrainer, classer, inventer]
+    map_pin: { x: 0.86, y: 0.22 }
+
+  - id: electrotechnique
+    index: 8
+    title: Électrotechnique et domotique
+    short_pitch: Câbler, automatiser une maison et faire circuler le courant.
+    tags: [electricite, domotique, installation]
+    subjects: [technologie, physique]
+    activities: [cabler, automatiser, mesurer]
+    map_pin: { x: 0.40, y: 0.18 }

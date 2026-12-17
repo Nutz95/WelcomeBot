@@ -1,14 +1,12 @@
 """Load curated avatar+alias persona pairs from YAML."""
 
 from pathlib import Path
-from typing import TypeAlias, cast
+from typing import cast
 
 import yaml
 
 from welcomebot.persona_pair import PersonaPair
-
-PersonaYamlValue: TypeAlias = str
-PersonaYamlMap: TypeAlias = dict[str, PersonaYamlValue]
+from welcomebot.yaml_fields import YamlMap, yaml_str
 
 
 def load_personas(path: Path) -> list[PersonaPair]:
@@ -23,21 +21,15 @@ def load_personas(path: Path) -> list[PersonaPair]:
     for item in pairs_raw:
         if not isinstance(item, dict):
             raise ValueError("each persona must be a mapping")
-        result.append(_parse_persona(cast(PersonaYamlMap, item)))
+        result.append(_parse_persona(cast(YamlMap, item)))
     return result
 
 
-def _parse_persona(item: PersonaYamlMap) -> PersonaPair:
+def _parse_persona(item: YamlMap) -> PersonaPair:
     return PersonaPair(
-        id=_require_str(item, "id"),
-        alias=_require_str(item, "alias"),
-        avatar_label=_require_str(item, "avatar_label"),
-        avatar_asset=_require_str(item, "avatar_asset"),
+        id=yaml_str(item, "id"),
+        alias=yaml_str(item, "alias"),
+        avatar_label=yaml_str(item, "avatar_label"),
+        avatar_asset=yaml_str(item, "avatar_asset"),
+        voice=yaml_str(item, "voice"),
     )
-
-
-def _require_str(item: PersonaYamlMap, key: str) -> str:
-    value = item.get(key)
-    if not isinstance(value, str) or value.strip() == "":
-        raise ValueError(f"missing string field {key!r}")
-    return value
