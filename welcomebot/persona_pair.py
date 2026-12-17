@@ -11,3 +11,4 @@ class PersonaPair:
     alias: str
     avatar_label: str
     avatar_asset: str
+    voice: str

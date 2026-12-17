@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "prompt", "choices", "stand_indexes"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["ask", "finish"]
+    },
+    "prompt": {
+      "type": "string",
+      "description": "Question affichée à l'élève, ou conseil final quand kind vaut finish."
+    },
+    "choices": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "stand_indexes": {
+      "type": "array",
+      "items": { "type": "integer" }
+    }
+  }
+}

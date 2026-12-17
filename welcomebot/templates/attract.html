@@ -1,25 +1,46 @@
 <!DOCTYPE html>
-<html lang="fr" data-orientation="{{ orientation }}" data-ui-profile="{{ ui_profile }}" data-ui-poll-ms="{{ ui_poll_ms }}">
+<html lang="fr" data-orientation="{{ orientation }}" data-ui-profile="{{ ui_profile }}" data-ui-poll-ms="{{ ui_poll_ms }}" data-session-poll-ms="{{ session_poll_ms }}" data-history-empty="{{ history_empty }}" data-preview-mode="{{ preview_mode }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WelcomeBot — Forum des métiers</title>
   <link rel="stylesheet" href="/static/attract.css">
   <link rel="stylesheet" href="/static/choice_board.css">
+  <link rel="stylesheet" href="/static/session_chrome.css">
+  <link rel="stylesheet" href="/static/avatar_motion.css">
 </head>
 <body class="ui-{{ ui_profile }}">
   <div class="shell">
     <svg id="choice-links" class="choice-links" aria-hidden="true" preserveAspectRatio="none"></svg>
     <main class="stage">
       <header class="prompt">
-        <p class="eyebrow">Forum des métiers</p>
-        <h1>Approches-toi</h1>
-        <ul class="play-points">
-          <li>Place-toi devant</li>
-          <li>Lève le bras</li>
-          <li>Garde-le {{ choice_hold_sec|int }} secondes</li>
+        <img id="guide-badge" class="guide-badge" alt="" hidden>
+        <p id="prompt-eyebrow" class="eyebrow">{{ guide_eyebrow }}</p>
+        <h1 id="prompt-title">{{ guide_title }}</h1>
+        <ul id="prompt-hints" class="play-points">
+          {% for hint in guide_hints %}
+          <li>{{ hint }}</li>
+          {% endfor %}
         </ul>
       </header>
+      <p id="llm-lamp" class="llm-lamp llm-lamp--off" role="status" aria-label="Vérification du serveur">
+        <span class="llm-lamp__dot" aria-hidden="true"></span>
+      </p>
+      <div id="wait-screen" class="wait-screen">
+        <div class="wait-buddy" aria-hidden="true">
+          <span class="wait-buddy__eye"></span>
+          <span class="wait-buddy__eye"></span>
+        </div>
+        <img id="wait-avatar" class="wait-avatar" alt="" hidden>
+        <p id="wait-title" class="wait-screen__title">{{ setup_title }}</p>
+        <p id="wait-hint" class="wait-screen__hint">{{ setup_hint }}</p>
+        <button id="wait-reset" type="button" class="wait-reset">{{ reset_choice_label }}</button>
+      </div>
+      <section id="finish-panel" class="finish-panel" hidden aria-live="polite">
+        <p id="finish-advice" class="finish-panel__advice"></p>
+        <p id="finish-map-label" class="finish-panel__map-label"></p>
+        <div id="finish-map" class="finish-panel__map"></div>
+      </section>
       <div
         id="choice-track"
         class="choice-track"
@@ -29,11 +50,6 @@
       ></div>
       <div class="demo-bar" aria-label="Simulation des choix">
         <p class="demo-bar__label">Simulation</p>
-        <div class="demo-bar__counts">
-          <button type="button" data-choice-count="2" aria-pressed="false">2 choix</button>
-          <button type="button" data-choice-count="3" aria-pressed="false">3 choix</button>
-          <button type="button" data-choice-count="4" aria-pressed="true">4 choix</button>
-        </div>
         <label class="demo-bar__arm">
           <input id="arm-follow" type="checkbox" checked>
           Suivre la caméra
@@ -50,25 +66,35 @@
       </div>
     </main>
 
-    <aside class="gauge-dock" aria-label="Cadran du bras">
-      <svg id="arm-gauge" viewBox="0 0 200 360" role="img" aria-label="Cadran des réponses">
-        <g id="gauge-slices"></g>
-        <polygon id="gauge-needle" class="gauge-needle" points="186,180 80,174 80,186" />
-        <circle class="gauge-pivot" cx="186" cy="180" r="16" />
-        <text id="zone-value" class="gauge-zone-value" x="186" y="187">—</text>
-      </svg>
-    </aside>
-
     <aside class="vision-dock" aria-label="Vision caméra">
       <figure class="preview">
-        <img id="cam-preview" src="/cam/stream" alt="Aperçu caméra">
+        <img id="cam-preview" alt="Aperçu caméra">
         <canvas id="landmark-overlay" class="landmark-overlay" aria-hidden="true"></canvas>
+        <canvas id="pose-silhouette" class="pose-silhouette" aria-hidden="true"></canvas>
       </figure>
       <figure class="hand-zoom" aria-label="Haut du corps" data-kiosk-hide>
         <canvas id="hand-zoom-canvas"></canvas>
       </figure>
+      <div id="gauge-slot" class="gauge-slot">
+        <svg id="arm-gauge" viewBox="0 0 200 360" role="img" aria-label="Cadran des réponses">
+          <g id="gauge-slices"></g>
+          <polygon id="gauge-needle" class="gauge-needle" points="186,180 80,174 80,186" />
+          <circle class="gauge-pivot" cx="186" cy="180" r="16" />
+          <text id="zone-value" class="gauge-zone-value" x="186" y="187">—</text>
+        </svg>
+      </div>
+      <div id="session-timeout" class="session-timeout" hidden>
+        <span id="session-timeout-label" class="session-timeout__label"></span>
+        <div class="session-timeout__track" aria-hidden="true">
+          <div id="session-timeout-fill" class="session-timeout__fill"></div>
+        </div>
+      </div>
     </aside>
   </div>
+  <section class="talk-history" aria-label="{{ history_label }}">
+    <h2 class="talk-history__label">{{ history_label }}</h2>
+    <ol id="talk-history-list" class="talk-history__list"></ol>
+  </section>
   <script src="/static/attract_boot.js" type="module"></script>
 </body>
 </html>

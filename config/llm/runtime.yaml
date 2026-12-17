@@ -1,0 +1,33 @@
+# What the host expects from LM Studio. Nothing here is a secret.
+# reasoning_effort: none disables thinking (fastest). Supported: none, minimal, low, medium, high, xhigh.
+# The dialogue stays snappy with none; the one-shot stand analysis may think harder.
+# context_tokens is the minimum loaded context accepted, and the size requested if we must load.
+# A larger loaded context (for example 64000) still passes.
+#
+# Token budgets cap the COMPLETION, not the prompt.
+# chat_max_tokens: one visitor answer. Reasoning is none, so this is almost only the JSON.
+# probe_max_tokens: the tiny health JSON {"ok": true}.
+# profile_max_tokens: the stand strategy. Medium reasoning plus the JSON can be long.
+# profile_token_step / profile_token_cap: if the strategy is cut off (finish_reason length),
+# retry with this many extra tokens, up to the cap. Then the kiosk stops instead of a bad demo.
+# Structured JSON adds a little overhead. The real consumer is reasoning, not the schema.
+
+context_tokens: 32000
+reasoning_effort: none
+profile_reasoning_effort: medium
+temperature: 0.4
+chat_max_tokens: 1200
+probe_max_tokens: 200
+profile_max_tokens: 4000
+profile_token_step: 2000
+profile_token_cap: 8000
+schema_name: dialogue_step
+probe_schema_name: health_probe
+profile_schema_name: stand_profile
+models_interval_sec: 3
+probe_interval_sec: 300
+probe_retry_sec: 15
+request_timeout_sec: 120
+# The one-shot stand strategy uses medium reasoning and can outlast a chat turn.
+profile_request_timeout_sec: 360
+connect_timeout_sec: 3
