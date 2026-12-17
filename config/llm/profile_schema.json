@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["briefing"],
+  "properties": {
+    "briefing": {
+      "type": "string",
+      "description": "Analyse des stands, familles d'intérêts, traits d'ados et stratégie de questions par analogies."
+    }
+  }
+}

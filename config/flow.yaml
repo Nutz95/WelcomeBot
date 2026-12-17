@@ -1,0 +1,77 @@
+# Visitor flow copy and timing. Edit this file; the host does not hardcode these strings.
+# WELCOMEBOT_IDLE_TIMEOUT_SEC in .env overrides session_idle_sec when it is set.
+
+# preview_mode: silhouette draws a person from the pose. camera shows the MJPEG and the wire skeleton.
+preview_mode: silhouette
+
+choice_slots: 4
+guides_offered: 3
+max_label_chars: 80
+session_idle_sec: 45
+finish_read_sec: 8
+session_poll_ms: 500
+
+reset_choice_id: restart
+reset_choice_label: On recommence
+retry_choice_id: retry
+retry_choice_label: Réessaie
+
+guide_eyebrow: Forum des métiers
+guide_title: Choisis ton guide
+guide_hints:
+  - Lève le bras, comme pour high-five un guide
+  - Garde-le jusqu'à ce que le cercle soit plein
+ask_eyebrow: Ton guide te demande
+ask_hints:
+  - Vise une réponse avec le bras
+  - Le dernier choix, c'est le bouton panique
+thinking_title: Le guide fouille dans ses notes
+thinking_hints:
+  - Pendant ce temps au royaume des nains....
+  - Une éternité plus tard....
+  - Le guide a lancé un dé 20. Il attend le résultat.
+  - Ça charge, comme un sort de niveau 9.
+  - Le Pokédex réfléchit très fort.
+  - C'est super efficace... enfin, dans un moment.
+  - Le guide est dans l'inventaire. Il cherche le bon objet.
+  - Le guide n'est pas mort... il charge son attaque.
+  - Le sage de la montagne descend. Lentement.
+  - Tu as trouvé un parchemin. Le guide le déchiffre.
+  - Le guide consulte son grimoire... La page est collée!
+  - Ça respawn dans quelques secondes.
+  - Le guide a ouvert la carte. Il zoome.
+  - Le guide a bu une potion de réflexion.
+  - Pendant ce temps, dans une autre dimension...
+  - Le guide a mis le bon chapeau de réflexion.
+  - Une storm approche. Là, c'est juste le temps de penser.
+  - Le guide a mis pause. Le boss arrive.
+  - Le choixpeau hésite entre deux maisons....
+  - Wingardium Leviosa. Le guide révise encore le geste.
+  - Dix points pour la patience.
+  - Le guide est resté devant le tableau des maisons.
+  - Une potion mijote. Surtout ne pas remuer maintenant.
+  - Le train est parti. Le guide court encore sur le quai.
+  - Le guide cherche la voie neuf et trois quarts.
+setup_title: On prépare le salon
+setup_hint: Le guide lit tous les stands et invente sa stratégie. Une seule fois.
+setup_error_title: La stratégie n'est pas prête
+setup_error_hint: Le salon ne peut pas démarrer. Vérifie LM Studio, puis relance l'application.
+finish_eyebrow: Une piste pour toi
+finish_title: Voici ce que je te conseille
+finish_reading_hint: Lis tranquille, le bouton rouge débarque après
+finish_ready_hint: Le bouton rouge est chaud. Vise-le pour recommencer
+finish_map_label: Sur le plan du salon
+timeout_reading_label: Temps de lecture
+timeout_idle_label: Redémarrage auto
+error_title: Le guide a perdu les pédales
+error_hint: On peut réessayer, promis
+history_empty: Tes réponses s'afficheront ici
+history_label: Ton parcours
+prompt_history_empty: (aucune réponse encore)
+llm_detail_checking: Vérification du serveur
+llm_detail_down: Serveur injoignable
+llm_detail_not_loaded: Modèle pas chargé
+llm_detail_bad_json: Le modèle ne renvoie pas le JSON demandé
+llm_detail_model_list: Liste de modèles illisible
+llm_detail_context: Contexte {actual}, attendu au moins {expected}
+llm_detail_connected: Connecté, contexte {context}, raisonnement {effort}
